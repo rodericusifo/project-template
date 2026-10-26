@@ -18,14 +18,14 @@ func ValidateRequestBody(ctx *fiber.Ctx, req IRequestBody) error {
 	validator := InitValidator()
 
 	if err := ctx.BodyParser(req); err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "bind request body fail",
 			"detail":  err,
 		}).Errorln("[VALIDATE REQUEST BODY]")
 		return err
 	}
 	if err := validator.Validate(req); err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "validate request body fail",
 			"detail":  err,
 		}).Errorln("[VALIDATE REQUEST BODY]")

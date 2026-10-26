@@ -29,7 +29,7 @@ func (r RolesPayload) Validate() {
 	for _, role := range r {
 		err := validator.ValidatePayload(role)
 		if err != nil {
-			config.GetLogConfig().WithFields(logrus.Fields{
+			config.GetLog().WithFields(logrus.Fields{
 				"message": fmt.Sprintf("validation failed: role with xid %s", role.XID),
 				"detail":  err,
 			}).Errorln("[VALIDATE]")

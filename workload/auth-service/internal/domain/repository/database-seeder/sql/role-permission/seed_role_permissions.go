@@ -30,13 +30,13 @@ func (r *RolePermissionDatabaseSeederSQLRepository) SeedRolePermissions() {
 		})
 		if err != nil {
 			if err == gorm.ErrRecordNotFound {
-				config.GetLogConfig().WithFields(logrus.Fields{
+				config.GetLog().WithFields(logrus.Fields{
 					"message": fmt.Sprintf("role with slug %s not found", RolePermission.RoleSlug),
 					"detail":  err,
 				}).Errorln("[SEED ROLE PERMISSIONS]")
 				continue
 			}
-			config.GetLogConfig().WithFields(logrus.Fields{
+			config.GetLog().WithFields(logrus.Fields{
 				"message": "get role fail",
 				"detail":  err,
 			}).Errorln("[SEED ROLE PERMISSIONS]")
@@ -57,13 +57,13 @@ func (r *RolePermissionDatabaseSeederSQLRepository) SeedRolePermissions() {
 				})
 				if err != nil {
 					if err == gorm.ErrRecordNotFound {
-						config.GetLogConfig().WithFields(logrus.Fields{
+						config.GetLog().WithFields(logrus.Fields{
 							"message": fmt.Sprintf("permission with slug %s not found", permissionSlug),
 							"detail":  err,
 						}).Errorln("[SEED ROLE PERMISSIONS]")
 						continue
 					}
-					config.GetLogConfig().WithFields(logrus.Fields{
+					config.GetLog().WithFields(logrus.Fields{
 						"message": "get permission fail",
 						"detail":  err,
 					}).Errorln("[SEED ROLE PERMISSIONS]")
@@ -82,7 +82,7 @@ func (r *RolePermissionDatabaseSeederSQLRepository) SeedRolePermissions() {
 					},
 				})
 				if err != nil && err != gorm.ErrRecordNotFound {
-					config.GetLogConfig().WithFields(logrus.Fields{
+					config.GetLog().WithFields(logrus.Fields{
 						"message": "get role permission fail",
 						"detail":  err,
 					}).Errorln("[SEED ROLE PERMISSIONS]")
@@ -101,7 +101,7 @@ func (r *RolePermissionDatabaseSeederSQLRepository) SeedRolePermissions() {
 				}
 
 				if err := r.RolePermissionDatabaseSQLRepository.SaveRolePermission(rolePermissionSave); err != nil {
-					config.GetLogConfig().WithFields(logrus.Fields{
+					config.GetLog().WithFields(logrus.Fields{
 						"message": "save role permission fail",
 						"detail":  err,
 					}).Errorln("[SEED ROLE PERMISSIONS]")

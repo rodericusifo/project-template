@@ -86,7 +86,7 @@ func main() {
 
 	go func() {
 		err := app.Listen(fmt.Sprintf(":%d", func() int {
-			serverPort := config.GetVarsConfig().ServerPort
+			serverPort := config.GetVars().ServerPort
 			if serverPort != 0 {
 				return serverPort
 			} else {
@@ -94,7 +94,7 @@ func main() {
 			}
 		}()))
 		if err != nil {
-			config.GetLogConfig().WithFields(logrus.Fields{
+			config.GetLog().WithFields(logrus.Fields{
 				"message": "error starting server",
 				"detail":  err,
 			}).Fatal("[MAIN]")
@@ -105,18 +105,18 @@ func main() {
 	signal.Notify(quit, os.Interrupt, syscall.SIGINT, syscall.SIGTERM)
 
 	<-quit
-	config.GetLogConfig().WithFields(logrus.Fields{
+	config.GetLog().WithFields(logrus.Fields{
 		"message": "shutting down server...",
 	}).Infoln("[MAIN]")
 
 	if err := app.Shutdown(); err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "server forced to shutdown",
 			"detail":  err,
 		}).Fatal("[MAIN]")
 	}
 
-	config.GetLogConfig().WithFields(logrus.Fields{
+	config.GetLog().WithFields(logrus.Fields{
 		"message": "server shutdown gracefully",
 	}).Infoln("[MAIN]")
 }

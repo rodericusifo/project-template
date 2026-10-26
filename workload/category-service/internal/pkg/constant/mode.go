@@ -6,5 +6,6 @@ package constant
 type Mode string
 
 var (
-	DEVELOPMENT = Mode("development")
+	LOCAL      = Mode("local")
+	DEPLOYMENT = Mode("deployment")
 )

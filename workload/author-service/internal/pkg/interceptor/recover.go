@@ -22,11 +22,11 @@ func UnaryGRPCRecover(ctx context.Context,
 ) (resp interface{}, err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			config.GetLogConfig().WithFields(logrus.Fields{
+			config.GetLog().WithFields(logrus.Fields{
 				"message": "recovered from panic",
 				"detail":  r,
 			}).Errorln("[UNARY GRPC RECOVER]")
-			config.GetLogConfig().Errorf("%s", debug.Stack())
+			config.GetLog().Errorf("%s", debug.Stack())
 			err = status.Errorf(codes.Internal, "internal server error")
 		}
 	}()

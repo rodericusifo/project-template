@@ -25,7 +25,7 @@ func UnaryGRPCError(
 ) (resp interface{}, err error) {
 	resp, err = handler(ctx, req)
 	if err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"type":   fmt.Sprintf("%T", err),
 			"detail": err,
 		}).Errorln("[UNARY GRPC ERROR]")

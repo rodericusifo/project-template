@@ -10,6 +10,6 @@ import (
 )
 
 func GenerateHashFromPassword(password string) (string, error) {
-	bytes, err := bcrypt.GenerateFromPassword([]byte(password), config.GetVarsConfig().PasswordHashingHashSalt)
+	bytes, err := bcrypt.GenerateFromPassword([]byte(password), config.GetVars().PasswordHashingHashSalt)
 	return string(bytes), err
 }

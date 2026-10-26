@@ -17,7 +17,7 @@ import (
 )
 
 func RESTError(ctx *fiber.Ctx, err error) error {
-	config.GetLogConfig().WithFields(logrus.Fields{
+	config.GetLog().WithFields(logrus.Fields{
 		"type":   fmt.Sprintf("%T", err),
 		"detail": err,
 	}).Errorln("[API ERROR]")

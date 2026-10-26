@@ -28,31 +28,31 @@ func init() {
 	config.ConfigureVars()
 	config.ConfigureCache(constant.REDIS, config.CacheDialects{
 		Redis: config.CacheConfig[config.CacheRedisConfigOptions]{
-			Enabled: config.GetVarsConfig().CacheRedisEnabled,
+			Enabled: config.GetVars().CacheRedisEnabled,
 			Primary: config.CacheRedisConfigOptions{
-				URL: config.GetVarsConfig().CacheRedisPrimaryURL,
+				URL: config.GetVars().CacheRedisPrimaryURL,
 			},
 			Replica: config.CacheRedisConfigOptions{
-				URL: config.GetVarsConfig().CacheRedisReplicaURL,
+				URL: config.GetVars().CacheRedisReplicaURL,
 			},
 		},
 	})
 	config.ConfigureDatabaseSQL(constant.POSTGRES, config.DatabaseSQLDialects{
 		Postgres: config.DatabaseSQLConfig[config.DatabaseSQLPostgresConfigOptions]{
-			Enabled: config.GetVarsConfig().DatabaseSQLPostgresEnabled,
+			Enabled: config.GetVars().DatabaseSQLPostgresEnabled,
 			Primary: config.DatabaseSQLPostgresConfigOptions{
-				DSN:               config.GetVarsConfig().DatabaseSQLPostgresPrimaryDSN,
-				ConnectionTimeout: config.GetVarsConfig().DatabaseSQLPostgresPrimaryConnectionTimeout,
-				MaxIdleConnection: config.GetVarsConfig().DatabaseSQLPostgresPrimaryMaxIdleConnection,
-				MaxOpenConnection: config.GetVarsConfig().DatabaseSQLPostgresPrimaryMaxOpenConnection,
-				DebugMode:         config.GetVarsConfig().DatabaseSQLPostgresPrimaryDebugMode,
+				DSN:               config.GetVars().DatabaseSQLPostgresPrimaryDSN,
+				ConnectionTimeout: config.GetVars().DatabaseSQLPostgresPrimaryConnectionTimeout,
+				MaxIdleConnection: config.GetVars().DatabaseSQLPostgresPrimaryMaxIdleConnection,
+				MaxOpenConnection: config.GetVars().DatabaseSQLPostgresPrimaryMaxOpenConnection,
+				DebugMode:         config.GetVars().DatabaseSQLPostgresPrimaryDebugMode,
 			},
 			Replica: config.DatabaseSQLPostgresConfigOptions{
-				DSN:               config.GetVarsConfig().DatabaseSQLPostgresReplicaDSN,
-				ConnectionTimeout: config.GetVarsConfig().DatabaseSQLPostgresReplicaConnectionTimeout,
-				MaxIdleConnection: config.GetVarsConfig().DatabaseSQLPostgresReplicaMaxIdleConnection,
-				MaxOpenConnection: config.GetVarsConfig().DatabaseSQLPostgresReplicaMaxOpenConnection,
-				DebugMode:         config.GetVarsConfig().DatabaseSQLPostgresReplicaDebugMode,
+				DSN:               config.GetVars().DatabaseSQLPostgresReplicaDSN,
+				ConnectionTimeout: config.GetVars().DatabaseSQLPostgresReplicaConnectionTimeout,
+				MaxIdleConnection: config.GetVars().DatabaseSQLPostgresReplicaMaxIdleConnection,
+				MaxOpenConnection: config.GetVars().DatabaseSQLPostgresReplicaMaxOpenConnection,
+				DebugMode:         config.GetVars().DatabaseSQLPostgresReplicaDebugMode,
 			},
 		},
 	})
@@ -61,7 +61,7 @@ func init() {
 func main() {
 	certificate, err := loader.LoadCert("/certs/service.crt", "/certs/service.key")
 	if err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "failed to load server certificate and key",
 			"detail":  err,
 		}).Fatal("[MAIN]")
@@ -69,7 +69,7 @@ func main() {
 
 	rootCAs, err := loader.LoadCA("/certs/ca.crt")
 	if err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "failed to read CA certificate",
 			"detail":  err,
 		}).Fatal("[MAIN]")
@@ -98,7 +98,7 @@ func main() {
 	pb_book.RegisterBookHandlerServer(server, bookHandler)
 
 	port := fmt.Sprintf(":%d", func() int {
-		serverPort := config.GetVarsConfig().ServerPort
+		serverPort := config.GetVars().ServerPort
 		if serverPort != 0 {
 			return serverPort
 		} else {
@@ -107,17 +107,17 @@ func main() {
 	}())
 	listener, err := net.Listen("tcp", port)
 	if err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "failed to listen",
 			"detail":  err,
 		}).Fatal("[MAIN]")
 	}
 
-	config.GetLogConfig().WithFields(logrus.Fields{
+	config.GetLog().WithFields(logrus.Fields{
 		"message": fmt.Sprintf("🚀  gRPC server started successfully on port %s", port),
 	}).Infoln("[MAIN]")
 	if err := server.Serve(listener); err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "failed to serve",
 			"detail":  err,
 		}).Fatal("[MAIN]")

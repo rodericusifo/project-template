@@ -30,7 +30,7 @@ func (p PermissionsPayload) Validate() {
 	for _, permission := range p {
 		err := validator.ValidatePayload(permission)
 		if err != nil {
-			config.GetLogConfig().WithFields(logrus.Fields{
+			config.GetLog().WithFields(logrus.Fields{
 				"message": fmt.Sprintf("validation failed: permission with xid %s", permission.XID),
 				"detail":  err,
 			}).Errorln("[VALIDATE]")

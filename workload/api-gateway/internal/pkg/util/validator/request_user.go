@@ -17,7 +17,7 @@ func ValidateRequestUser(req IRequestUser) error {
 	validator := InitValidator()
 
 	if err := validator.Validate(req); err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "validate request user fail",
 			"detail":  err,
 		}).Errorln("[VALIDATE REQUEST USER]")

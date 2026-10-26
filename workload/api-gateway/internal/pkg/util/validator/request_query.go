@@ -18,14 +18,14 @@ func ValidateRequestQuery(ctx *fiber.Ctx, req IRequestQuery) error {
 	validator := InitValidator()
 
 	if err := ctx.QueryParser(req); err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "bind request query fail",
 			"detail":  err,
 		}).Errorln("[VALIDATE REQUEST QUERY]")
 		return err
 	}
 	if err := validator.Validate(req); err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "validate request query fail",
 			"detail":  err,
 		}).Errorln("[VALIDATE REQUEST QUERY]")

@@ -17,7 +17,7 @@ func ConfigureAuth() {
 	jwtAuthConfig = jwtware.Config{
 		Claims: &types.JwtCustomClaims{},
 		SigningKey: jwtware.SigningKey{
-			Key: []byte(GetVarsConfig().JWTSecretKey),
+			Key: []byte(GetVars().JWTSecretKey),
 		},
 	}
 }

@@ -47,13 +47,13 @@ func ConfigureCache(dialect constant.DialectCache, CacheDialects CacheDialects) 
 	case constant.REDIS:
 		// Check if Redis is enabled
 		if !CacheDialects.Redis.Enabled {
-			GetLogConfig().WithFields(logrus.Fields{
+			GetLog().WithFields(logrus.Fields{
 				"message": fmt.Sprintf("database cache %s is not enabled", dialect),
 			}).Infoln("[CONFIGURE DATABASE CACHE]")
 			return
 		}
 
-		GetLogConfig().WithFields(logrus.Fields{
+		GetLog().WithFields(logrus.Fields{
 			"message": fmt.Sprintf("configure database cache %s", dialect),
 		}).Infoln("[CONFIGURE DATABASE CACHE]")
 
@@ -63,7 +63,7 @@ func ConfigureCache(dialect constant.DialectCache, CacheDialects CacheDialects) 
 		urlPrimary := cfgCachePrimary.URL
 		optsPrimary, err := redis.ParseURL(urlPrimary)
 		if err != nil {
-			GetLogConfig().WithFields(logrus.Fields{
+			GetLog().WithFields(logrus.Fields{
 				"message": fmt.Sprintf("parse URL primary database cache %s failed", dialect),
 				"detail":  err,
 			}).Panic("[CONFIGURE DATABASE CACHE]")
@@ -72,12 +72,12 @@ func ConfigureCache(dialect constant.DialectCache, CacheDialects CacheDialects) 
 		clientPrimary := redis.NewClient(optsPrimary)
 		ctxPrimary := context.Background()
 		if err := clientPrimary.Ping(ctxPrimary).Err(); err != nil {
-			GetLogConfig().WithFields(logrus.Fields{
+			GetLog().WithFields(logrus.Fields{
 				"message": fmt.Sprintf("connect to primary database cache %s failed", dialect),
 				"detail":  err,
 			}).Panic("[CONFIGURE DATABASE CACHE]")
 		}
-		GetLogConfig().WithFields(logrus.Fields{
+		GetLog().WithFields(logrus.Fields{
 			"message": fmt.Sprintf("connect to primary database cache %s success", dialect),
 		}).Infoln("[CONFIGURE DATABASE CACHE]")
 
@@ -90,7 +90,7 @@ func ConfigureCache(dialect constant.DialectCache, CacheDialects CacheDialects) 
 		urlReplica := cfgCacheReplica.URL
 		optsReplica, err := redis.ParseURL(urlReplica)
 		if err != nil {
-			GetLogConfig().WithFields(logrus.Fields{
+			GetLog().WithFields(logrus.Fields{
 				"message": fmt.Sprintf("parse URL replica database cache %s failed", dialect),
 				"detail":  err,
 			}).Panic("[CONFIGURE DATABASE CACHE]")
@@ -99,12 +99,12 @@ func ConfigureCache(dialect constant.DialectCache, CacheDialects CacheDialects) 
 		clientReplica := redis.NewClient(optsReplica)
 		ctxReplica := context.Background()
 		if err := clientReplica.Ping(ctxReplica).Err(); err != nil {
-			GetLogConfig().WithFields(logrus.Fields{
+			GetLog().WithFields(logrus.Fields{
 				"message": fmt.Sprintf("connect to replica database cache %s failed", dialect),
 				"detail":  err,
 			}).Panic("[CONFIGURE DATABASE CACHE]")
 		}
-		GetLogConfig().WithFields(logrus.Fields{
+		GetLog().WithFields(logrus.Fields{
 			"message": fmt.Sprintf("connect to replica database cache %s success", dialect),
 		}).Infoln("[CONFIGURE DATABASE CACHE]")
 
@@ -119,12 +119,12 @@ func ConfigureCache(dialect constant.DialectCache, CacheDialects CacheDialects) 
 }
 
 func GetCache(dialect constant.DialectCache) Cache[CacheValueType] {
-	var Cache Cache[CacheValueType]
+	var cache Cache[CacheValueType]
 
 	switch dialect {
 	case constant.REDIS:
-		Cache = redisCache
+		cache = redisCache
 	}
 
-	return Cache
+	return cache
 }

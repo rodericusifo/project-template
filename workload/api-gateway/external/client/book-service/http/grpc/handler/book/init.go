@@ -40,7 +40,7 @@ type BookClientHandler struct {
 func InitbookClientHandler() IBookClientHandler {
 	certificate, err := loader.LoadCert("/certs/service.crt", "/certs/service.key")
 	if err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "failed to load server certificate and key",
 			"detail":  err,
 		}).Fatal("[INIT BOOK CLIENT HANDLER]")
@@ -48,7 +48,7 @@ func InitbookClientHandler() IBookClientHandler {
 
 	rootCAs, err := loader.LoadCA("/certs/ca.crt")
 	if err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "failed to read CA certificate",
 			"detail":  err,
 		}).Fatal("[INIT BOOK CLIENT HANDLER]")
@@ -59,14 +59,14 @@ func InitbookClientHandler() IBookClientHandler {
 		RootCAs:      rootCAs,
 	})
 
-	target := fmt.Sprintf("%s:%d", config.GetVarsConfig().BookServiceServerHost, config.GetVarsConfig().BookServiceServerPort)
+	target := fmt.Sprintf("%s:%d", config.GetVars().BookServiceServerHost, config.GetVars().BookServiceServerPort)
 	conn, err := grpc.NewClient(
 		target,
 		grpc.WithTransportCredentials(creds),
 		grpc.WithUnaryInterceptor(interceptor.GRPCError),
 	)
 	if err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "Failed to connect",
 			"detail":  err,
 		}).Fatal("[INIT BOOK CLIENT HANDLER]")

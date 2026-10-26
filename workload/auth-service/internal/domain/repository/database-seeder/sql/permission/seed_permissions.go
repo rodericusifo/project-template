@@ -30,7 +30,7 @@ func (r *PermissionDatabaseSeederSQLRepository) SeedPermissions() {
 			},
 		})
 		if err != nil && err != gorm.ErrRecordNotFound {
-			config.GetLogConfig().WithFields(logrus.Fields{
+			config.GetLog().WithFields(logrus.Fields{
 				"message": "get permission fail",
 				"detail":  err,
 			}).Errorln("[SEED PERMISSIONS]")
@@ -51,7 +51,7 @@ func (r *PermissionDatabaseSeederSQLRepository) SeedPermissions() {
 		}
 
 		if err := r.PermissionDatabaseSQLRepository.SavePermission(permissionSave); err != nil {
-			config.GetLogConfig().WithFields(logrus.Fields{
+			config.GetLog().WithFields(logrus.Fields{
 				"message": "save permission fail",
 				"detail":  err,
 			}).Errorln("[SEED PERMISSIONS]")

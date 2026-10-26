@@ -18,14 +18,14 @@ func ValidateRequestParams(ctx *fiber.Ctx, req IRequestParams) error {
 	validator := InitValidator()
 
 	if err := ctx.ParamsParser(req); err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "bind request params fail",
 			"detail":  err,
 		}).Errorln("[VALIDATE REQUEST PARAMS]")
 		return err
 	}
 	if err := validator.Validate(req); err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "validate request params fail",
 			"detail":  err,
 		}).Errorln("[VALIDATE REQUEST PARAMS]")

@@ -28,7 +28,7 @@ func (r RolePermissionsPayload) Validate() {
 	for _, rolePermission := range r {
 		err := validator.ValidatePayload(rolePermission)
 		if err != nil {
-			config.GetLogConfig().WithFields(logrus.Fields{
+			config.GetLog().WithFields(logrus.Fields{
 				"message": fmt.Sprintf("validation failed: role permission with role_slug %s", rolePermission.RoleSlug),
 				"detail":  err,
 			}).Errorln("[VALIDATE]")

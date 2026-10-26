@@ -13,9 +13,9 @@ import (
 )
 
 func APIRecover(ctx *fiber.Ctx, err any) {
-	config.GetLogConfig().WithFields(logrus.Fields{
+	config.GetLog().WithFields(logrus.Fields{
 		"message": "recovered from panic",
 		"detail":  err,
 	}).Errorln("[UNARY GRPC RECOVER]")
-	config.GetLogConfig().Errorf("%s", debug.Stack())
+	config.GetLog().Errorf("%s", debug.Stack())
 }

@@ -62,13 +62,13 @@ func ConfigureDatabaseSQL(dialect constant.DialectDatabaseSQL, databaseSQLDialec
 	case constant.MYSQL:
 		// Check if MySQL is enabled
 		if !databaseSQLDialects.Mysql.Enabled {
-			GetLogConfig().WithFields(logrus.Fields{
+			GetLog().WithFields(logrus.Fields{
 				"message": fmt.Sprintf("database sql %s is not enabled", dialect),
 			}).Infoln("[CONFIGURE DATABASE SQL]")
 			return
 		}
 
-		GetLogConfig().WithFields(logrus.Fields{
+		GetLog().WithFields(logrus.Fields{
 			"message": fmt.Sprintf("configure database sql %s", dialect),
 		}).Infoln("[CONFIGURE DATABASE SQL]")
 
@@ -88,12 +88,12 @@ func ConfigureDatabaseSQL(dialect constant.DialectDatabaseSQL, databaseSQLDialec
 		dsnPrimary := cfgDatabaseSQLPrimary.DSN
 		dbPrimary, err := gorm.Open(mysql.Open(dsnPrimary), cfgGormDatabaseSQLPrimary)
 		if err != nil {
-			GetLogConfig().WithFields(logrus.Fields{
+			GetLog().WithFields(logrus.Fields{
 				"message": fmt.Sprintf("connect to primary database sql %s failed", dialect),
 				"detail":  err,
 			}).Panic("[CONFIGURE DATABASE SQL]")
 		}
-		GetLogConfig().WithFields(logrus.Fields{
+		GetLog().WithFields(logrus.Fields{
 			"message": fmt.Sprintf("connect to primary database sql %s success", dialect),
 		}).Infoln("[CONFIGURE DATABASE SQL]")
 
@@ -102,12 +102,12 @@ func ConfigureDatabaseSQL(dialect constant.DialectDatabaseSQL, databaseSQLDialec
 
 		sqlDbPrimary, err := dbPrimary.DB()
 		if err != nil {
-			GetLogConfig().WithFields(logrus.Fields{
+			GetLog().WithFields(logrus.Fields{
 				"message": fmt.Sprintf("set up primary database sql %s failed", dialect),
 				"detail":  err,
 			}).Panic("[CONFIGURE DATABASE SQL]")
 		}
-		GetLogConfig().WithFields(logrus.Fields{
+		GetLog().WithFields(logrus.Fields{
 			"message": fmt.Sprintf("set up primary database sql %s success", dialect),
 		}).Infoln("[CONFIGURE DATABASE SQL]")
 		sqlDbPrimary.SetConnMaxIdleTime(cfgDatabaseSQLPrimary.ConnectionTimeout)
@@ -121,13 +121,13 @@ func ConfigureDatabaseSQL(dialect constant.DialectDatabaseSQL, databaseSQLDialec
 	case constant.POSTGRES:
 		// Check if Postgres is enabled
 		if !databaseSQLDialects.Postgres.Enabled {
-			GetLogConfig().WithFields(logrus.Fields{
+			GetLog().WithFields(logrus.Fields{
 				"message": fmt.Sprintf("database sql %s is not enabled", dialect),
 			}).Infoln("[CONFIGURE DATABASE SQL]")
 			return
 		}
 
-		GetLogConfig().WithFields(logrus.Fields{
+		GetLog().WithFields(logrus.Fields{
 			"message": fmt.Sprintf("configure database sql %s", dialect),
 		}).Infoln("[CONFIGURE DATABASE SQL]")
 
@@ -147,12 +147,12 @@ func ConfigureDatabaseSQL(dialect constant.DialectDatabaseSQL, databaseSQLDialec
 		dsnPrimary := cfgDatabaseSQLPrimary.DSN
 		dbPrimary, err := gorm.Open(postgres.Open(dsnPrimary), cfgGormDatabaseSQLPrimary)
 		if err != nil {
-			GetLogConfig().WithFields(logrus.Fields{
+			GetLog().WithFields(logrus.Fields{
 				"message": fmt.Sprintf("connect to primary database sql %s failed", dialect),
 				"detail":  err,
 			}).Panic("[CONFIGURE DATABASE SQL]")
 		}
-		GetLogConfig().WithFields(logrus.Fields{
+		GetLog().WithFields(logrus.Fields{
 			"message": fmt.Sprintf("connect to primary database sql %s success", dialect),
 		}).Infoln("[CONFIGURE DATABASE SQL]")
 
@@ -167,12 +167,12 @@ func ConfigureDatabaseSQL(dialect constant.DialectDatabaseSQL, databaseSQLDialec
 
 		sqlDbPrimary, err := dbPrimary.DB()
 		if err != nil {
-			GetLogConfig().WithFields(logrus.Fields{
+			GetLog().WithFields(logrus.Fields{
 				"message": fmt.Sprintf("set up primary database sql %s failed", dialect),
 				"detail":  err,
 			}).Panic("[CONFIGURE DATABASE SQL]")
 		}
-		GetLogConfig().WithFields(logrus.Fields{
+		GetLog().WithFields(logrus.Fields{
 			"message": fmt.Sprintf("set up primary database sql %s success", dialect),
 		}).Infoln("[CONFIGURE DATABASE SQL]")
 		sqlDbPrimary.SetConnMaxIdleTime(cfgDatabaseSQLPrimary.ConnectionTimeout)
@@ -195,23 +195,23 @@ func ConfigureDatabaseSQL(dialect constant.DialectDatabaseSQL, databaseSQLDialec
 		dsnReplica := cfgDatabaseSQLReplica.DSN
 		dbReplica, err := gorm.Open(postgres.Open(dsnReplica), cfgGormDatabaseSQLReplica)
 		if err != nil {
-			GetLogConfig().WithFields(logrus.Fields{
+			GetLog().WithFields(logrus.Fields{
 				"message": fmt.Sprintf("connect to replica database sql %s failed", dialect),
 				"detail":  err,
 			}).Panic("[CONFIGURE DATABASE SQL]")
 		}
-		GetLogConfig().WithFields(logrus.Fields{
+		GetLog().WithFields(logrus.Fields{
 			"message": fmt.Sprintf("connect to replica database sql %s success", dialect),
 		}).Infoln("[CONFIGURE DATABASE SQL]")
 
 		sqlDbReplica, err := dbReplica.DB()
 		if err != nil {
-			GetLogConfig().WithFields(logrus.Fields{
+			GetLog().WithFields(logrus.Fields{
 				"message": fmt.Sprintf("set up replica database sql %s failed", dialect),
 				"detail":  err,
 			}).Panic("[CONFIGURE DATABASE SQL]")
 		}
-		GetLogConfig().WithFields(logrus.Fields{
+		GetLog().WithFields(logrus.Fields{
 			"message": fmt.Sprintf("set up replica database sql %s success", dialect),
 		}).Infoln("[CONFIGURE DATABASE SQL]")
 		sqlDbReplica.SetConnMaxIdleTime(cfgDatabaseSQLReplica.ConnectionTimeout)

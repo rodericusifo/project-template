@@ -37,23 +37,23 @@ var (
 func ConfigureVars() {
 	switch mode := os.Getenv("MODE"); {
 	case strings.Contains(string(constant.DEVELOPMENT), strings.ToLower(mode)):
-		setEnv()
+		setVarsFromFile()
 	default:
-		GetLogConfig().WithFields(logrus.Fields{
+		GetLog().WithFields(logrus.Fields{
 			"message": fmt.Sprintf("MODE %s is not valid", mode),
-		}).Panic("[MAIN]")
+		}).Panic("[CONFIGURE VARS]")
 	}
 }
 
-func GetVarsConfig() varsConfig {
+func GetVars() varsConfig {
 	return varsCfg
 }
 
-func setEnv() {
+func setVarsFromFile() {
 	env := os.Getenv("ENV")
 
 	if env == "" {
-		GetLogConfig().WithFields(logrus.Fields{
+		GetLog().WithFields(logrus.Fields{
 			"message": "ENV is not set",
 		}).Panic("[CONFIGURE VARS]")
 	}
@@ -62,19 +62,19 @@ func setEnv() {
 	viper.SetConfigFile(path)
 
 	if err := viper.ReadInConfig(); err != nil {
-		GetLogConfig().WithFields(logrus.Fields{
+		GetLog().WithFields(logrus.Fields{
 			"message": "read env fail",
 			"detail":  err,
 		}).Panic("[CONFIGURE VARS]")
 	}
 
 	if err := viper.Unmarshal(&varsCfg); err != nil {
-		GetLogConfig().WithFields(logrus.Fields{
+		GetLog().WithFields(logrus.Fields{
 			"message": "load env fail",
 			"detail":  err,
 		}).Panic("[CONFIGURE VARS]")
 	}
-	GetLogConfig().WithFields(logrus.Fields{
+	GetLog().WithFields(logrus.Fields{
 		"message": "load env success",
 	}).Infoln("[CONFIGURE VARS]")
 }

@@ -27,7 +27,7 @@ func GRPCError(
 ) error {
 	err := invoker(ctx, method, req, reply, cc, opts...)
 	if err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"type":   fmt.Sprintf("%T", err),
 			"detail": err,
 		}).Errorln("[GRPC ERROR]")

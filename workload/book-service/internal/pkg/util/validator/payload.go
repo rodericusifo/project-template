@@ -17,7 +17,7 @@ func ValidatePayload(payload IPayload) error {
 	validator := InitValidator()
 
 	if err := validator.Validate(payload); err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "validate payload fail",
 			"detail":  err,
 		}).Errorln("[VALIDATE PAYLOAD]")

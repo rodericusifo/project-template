@@ -25,6 +25,6 @@ func ConfigureLog() {
 	}).Infoln("[CONFIGURE LOG]")
 }
 
-func GetLogConfig() *logrus.Logger {
+func GetLog() *logrus.Logger {
 	return log
 }

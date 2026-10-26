@@ -34,7 +34,7 @@ type AuthClientHandler struct {
 func InitAuthClientHandler() IAuthClientHandler {
 	certificate, err := loader.LoadCert("/certs/service.crt", "/certs/service.key")
 	if err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "failed to load server certificate and key",
 			"detail":  err,
 		}).Fatal("[INIT AUTH CLIENT HANDLER]")
@@ -42,7 +42,7 @@ func InitAuthClientHandler() IAuthClientHandler {
 
 	rootCAs, err := loader.LoadCA("/certs/ca.crt")
 	if err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "failed to read CA certificate",
 			"detail":  err,
 		}).Fatal("[INIT AUTH CLIENT HANDLER]")
@@ -53,14 +53,14 @@ func InitAuthClientHandler() IAuthClientHandler {
 		RootCAs:      rootCAs,
 	})
 
-	target := fmt.Sprintf("%s:%d", config.GetVarsConfig().AuthServiceServerHost, config.GetVarsConfig().AuthServiceServerPort)
+	target := fmt.Sprintf("%s:%d", config.GetVars().AuthServiceServerHost, config.GetVars().AuthServiceServerPort)
 	conn, err := grpc.NewClient(
 		target,
 		grpc.WithTransportCredentials(creds),
 		grpc.WithUnaryInterceptor(interceptor.GRPCError),
 	)
 	if err != nil {
-		config.GetLogConfig().WithFields(logrus.Fields{
+		config.GetLog().WithFields(logrus.Fields{
 			"message": "Failed to connect",
 			"detail":  err,
 		}).Fatal("[INIT AUTH CLIENT HANDLER]")

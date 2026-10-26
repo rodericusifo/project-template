@@ -30,7 +30,7 @@ func (r *RoleDatabaseSeederSQLRepository) SeedRoles() {
 			},
 		})
 		if err != nil && err != gorm.ErrRecordNotFound {
-			config.GetLogConfig().WithFields(logrus.Fields{
+			config.GetLog().WithFields(logrus.Fields{
 				"message": "get role fail",
 				"detail":  err,
 			}).Errorln("[SEED ROLES]")
@@ -50,7 +50,7 @@ func (r *RoleDatabaseSeederSQLRepository) SeedRoles() {
 		}
 
 		if err := r.RoleDatabaseSQLRepository.SaveRole(roleSave); err != nil {
-			config.GetLogConfig().WithFields(logrus.Fields{
+			config.GetLog().WithFields(logrus.Fields{
 				"message": "save role fail",
 				"detail":  err,
 			}).Errorln("[SEED ROLES]")
