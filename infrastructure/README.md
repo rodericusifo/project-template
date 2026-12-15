@@ -19,24 +19,29 @@ infrastructure/
 │       ├── docker-compose.yaml
 │       └── env/.env.example
 ├── database/
-│   └── sql/
+│   ├── sql/
+│   │   ├── Makefile
+│   │   └── postgres/
+│   │       ├── docker-compose.yaml
+│   │       ├── env/.env.example
+│   │       ├── primary/
+│   │       │   ├── config/
+│   │       │   └── initdb/
+│   │       └── replica/config/
+│   └── vector/
 │       ├── Makefile
-│       └── postgres/
+│       └── qdrant/
 │           ├── docker-compose.yaml
-│           ├── env/.env.example
-│           ├── primary/
-│           │   ├── config/
-│           │   └── initdb/
-│           └── replica/config/
-└── messaging/
-    ├── Makefile
-    ├── redpanda/
-    │   ├── docker-compose.yaml
-    │   ├── config/
-    │   └── env/.env.example
-    └── lavinmq/
-        ├── docker-compose.yaml
-        └── env/.env.example
+│           └── env/.env.example
+├── messaging/
+│   ├── Makefile
+│   ├── redpanda/
+│   │   ├── docker-compose.yaml
+│   │   ├── config/
+│   │   └── env/.env.example
+│   └── lavinmq/
+│       ├── docker-compose.yaml
+│       └── env/.env.example
 ```
 
 ## 🧱 Included Resources
@@ -44,6 +49,7 @@ infrastructure/
 | Category | Selection value | Local topology |
 | --- | --- | --- |
 | SQL database | `postgres` | PostgreSQL primary and a disposable streaming replica |
+| Vector database | `qdrant` | Three Qdrant nodes behind an HAProxy router |
 | Cache | `redis` | Redis primary and replica |
 | Messaging | `redpanda` | Three Redpanda brokers, Console, and RustFS |
 | Messaging | `lavinmq` | Three LavinMQ nodes and etcd |
@@ -61,12 +67,15 @@ The root [stack.mk](../stack.mk) controls what the root `make start` and
 MESSAGING := redpanda lavinmq
 CACHE := redis
 DATABASE_SQL := postgres
+DATABASE_VECTOR := qdrant
 ```
 
 Use one or more supported values in each variable. The category Makefiles
 validate selections before invoking Docker Compose:
 
 - `infrastructure/database/sql/Makefile` currently supports `postgres`.
+- `infrastructure/database/vector/Makefile` supports `qdrant`. To skip it for
+  one run, use `make start ENV=dev DATABASE_VECTOR=`.
 - `infrastructure/cache/Makefile` currently supports `redis`.
 - `infrastructure/messaging/Makefile` currently supports `redpanda` and
   `lavinmq`.
@@ -86,6 +95,10 @@ The command creates files such as
 `infrastructure/cache/redis/env/dev.env` and
 `infrastructure/database/sql/postgres/env/dev.env`. Each category loads its
 selected file with Docker Compose.
+The Qdrant environment file is
+`infrastructure/database/vector/qdrant/env/dev.env`; it currently needs no
+credentials.
+Qdrant collections are application-specific and are not created automatically.
 
 The main configuration groups are:
 
@@ -105,8 +118,8 @@ MESSAGING_LAVINMQ_MAIN_DEFAULT_USER=
 MESSAGING_LAVINMQ_MAIN_DEFAULT_PASSWORD_HASH=
 ```
 
-Redpanda also requires broker credentials, Console credentials and JWT
-configuration. See
+Redpanda also requires broker and RustFS credentials. Its Community Console is
+available only on localhost and does not have built-in login. See
 [`redpanda/env/.env.example`](messaging/redpanda/env/.env.example) for the
 complete list.
 
@@ -137,8 +150,8 @@ Changing `SLUG` or `ENV` points Compose at a different set of external volumes.
 
 ## ▶️ Lifecycle
 
-The normal root workflow creates the network, starts database/cache/messaging
-resources, and then starts the workloads:
+The normal root workflow creates the network and starts the selected SQL,
+vector, cache, messaging, and workload resources. Observability is opt-in:
 
 ```bash
 make start ENV=dev
@@ -164,6 +177,12 @@ make -C infrastructure/cache \
 
 make -C infrastructure/cache \
   CACHE=redis ENV=dev SLUG=api_template NAME=api-template stop-cache
+
+make -C infrastructure/database/vector \
+  DATABASE_VECTOR=qdrant ENV=dev SLUG=api_template NAME=api-template run-vector
+
+make -C infrastructure/database/vector \
+  DATABASE_VECTOR=qdrant ENV=dev SLUG=api_template NAME=api-template stop-vector
 ```
 
 Direct category commands assume the target environment file and external
@@ -177,16 +196,21 @@ The current Compose files publish these host ports:
 | --- | --- | --- |
 | PostgreSQL primary | `5433` | Primary database |
 | PostgreSQL replica | `5434` | Replica database |
+| Qdrant nodes | `6333`–`6338` | Individual Qdrant HTTP and gRPC endpoints |
+| Qdrant router | `6339` | Load-balanced Qdrant HTTP API |
 | Redis primary | `6380` | Primary cache |
 | Redis replica | `6381` | Replica cache |
 | Redpanda broker 0 | `19092`, `18081`, `18082`, `19644` | Kafka, Schema Registry, HTTP Proxy, Admin API |
 | Redpanda brokers 1–2 | `29092`/`39092` and related API ports | Additional broker endpoints |
-| Redpanda Console | `8080` | Web console |
+| Redpanda Console | `127.0.0.1:8080` | Local-only web console |
 | RustFS | `9000`, `9001` | S3 API and console |
 | LavinMQ nodes | `5672`–`5674`, `15672`, `25672`, `35672` | AMQP and management endpoints |
 
 Internal workload connections should use the service names and container ports
 defined in Compose, not the host-published ports.
+Workloads on the shared Docker network can connect to Qdrant through
+`http://qdrant-router:6333`; tools running on the host can use
+`http://localhost:6339`.
 
 ## 💾 Persistence and Safety
 

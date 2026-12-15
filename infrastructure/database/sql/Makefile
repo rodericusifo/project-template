@@ -19,14 +19,15 @@ check-database-sql:
 .PHONY: run-database-sql
 run-database-sql: check-database-sql
 	@$(PRINTF_CMD) "$(call log_action,Start App Databases SQL ($(NAME) | $(ENV)))"
-	@for database_sql in $(DATABASE_SQL); do \
+	@set -e; \
+	for database_sql in $(DATABASE_SQL); do \
 		$(PRINTF_CMD) "$(call log_action,Generate App Database SQL Volumes [$${database_sql}] ($(NAME) | $(ENV)))"; \
 		if [ "$${database_sql}" == "postgres" ]; then \
 			chmod +x "postgres/primary/initdb/db.sh"; \
 			chmod +x "postgres/primary/initdb/role.sh"; \
 		fi; \
-		docker volume ls | grep $(SLUG)_primary_$${database_sql}_data_$(ENV) || docker volume create --name $(SLUG)_primary_$${database_sql}_data_$(ENV); \
-		docker volume ls | grep $(SLUG)_replica_$${database_sql}_data_$(ENV) || docker volume create --name $(SLUG)_replica_$${database_sql}_data_$(ENV); \
+		docker volume ls --format '{{.Name}}' | grep -Fxq "$(SLUG)_primary_$${database_sql}_data_$(ENV)" || docker volume create --name "$(SLUG)_primary_$${database_sql}_data_$(ENV)"; \
+		docker volume ls --format '{{.Name}}' | grep -Fxq "$(SLUG)_replica_$${database_sql}_data_$(ENV)" || docker volume create --name "$(SLUG)_replica_$${database_sql}_data_$(ENV)"; \
 		$(PRINTF_CMD) "$(call log_action,Start App Database SQL [$${database_sql}] ($(NAME) | $(ENV)))"; \
 		ENV=$(ENV) SLUG=$(SLUG) docker compose -p $(NAME)_database_sql --env-file $${database_sql}/env/$(ENV).env -f $${database_sql}/docker-compose.yaml up --build -d; \
 	done
@@ -35,7 +36,8 @@ run-database-sql: check-database-sql
 .PHONY: stop-database-sql
 stop-database-sql: check-database-sql
 	@$(PRINTF_CMD) "$(call log_action,Stop App Databases SQL ($(NAME) | $(ENV)))"
-	@for database_sql in $(DATABASE_SQL); do \
+	@set -e; \
+	for database_sql in $(DATABASE_SQL); do \
 		$(PRINTF_CMD) "$(call log_action,Stop App Database SQL [$${database_sql}] ($(NAME) | $(ENV)))"; \
 		ENV=$(ENV) SLUG=$(SLUG) docker compose -p $(NAME)_database_sql --env-file $${database_sql}/env/$(ENV).env -f $${database_sql}/docker-compose.yaml down; \
 	done

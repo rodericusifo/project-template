@@ -131,9 +131,7 @@ services:
     networks:
       - backend
     entrypoint: /bin/sh
-    command: -c 'echo "$$CONSOLE_CONFIG_FILE" > /tmp/config.yml && echo "$$CONSOLE_ROLEBINDINGS_CONFIG_FILE" > /tmp/role-bindings.yml && /app/console'
-    volumes:
-      - ./config:/tmp/config/
+    command: -c 'echo "$$CONSOLE_CONFIG_FILE" > /tmp/config.yml && /app/console'
     environment:
       REDPANDA_CONSOLE_LICENSE: community
       CONFIG_FILEPATH: ${CONFIG_FILEPATH:-/tmp/config.yml}
@@ -164,39 +162,9 @@ services:
           # See https://docs.redpanda.com/current/console/config/topic-documentation/
           topicDocumentation:
             enabled: false
-        login:
-          enabled: true
-          jwtSecret: ${MESSAGING_REDPANDA_CONSOLE_JWT_SECRET}
-          # Defaults to false for local HTTP-only development. Set
-          # MESSAGING_REDPANDA_CONSOLE_SECURE_COOKIES=true once the console is
-          # served over HTTPS (e.g. behind a TLS-terminating proxy) — a
-          # secure cookie is dropped by browsers on plain HTTP and would
-          # break login.
-          useSecureCookies: ${MESSAGING_REDPANDA_CONSOLE_SECURE_COOKIES:-false}
-          # Enable plain login authentication (enterprise feature)
-          # See https://docs.redpanda.com/current/console/config/security/plain/
-          plain:
-            enabled: true
-            credentials:
-            - username: ${MESSAGING_REDPANDA_CONSOLE_ADMIN_USERNAME}
-              password: ${MESSAGING_REDPANDA_CONSOLE_ADMIN_PASSWORD}
-        enterprise:
-          # Configures role-based access control to data and features in Redpanda Console.
-          # See https://docs.redpanda.com/current/console/config/security/authorization/
-          rbac:
-            enabled: true
-            roleBindingsFilepath: /tmp/role-bindings.yml
-      CONSOLE_ROLEBINDINGS_CONFIG_FILE: |
-        roleBindings:
-        - metadata:
-            name: Console Admin
-          subjects:
-            - kind: user
-              provider: Plain
-              name: ${MESSAGING_REDPANDA_CONSOLE_ADMIN_USERNAME}
-          roleName: admin
+    # Community Console has no built-in authentication; keep it host-local.
     ports:
-      - 8080:8080
+      - 127.0.0.1:8080:8080
     depends_on:
       redpanda-0:
         condition: service_healthy

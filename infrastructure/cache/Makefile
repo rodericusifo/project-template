@@ -19,10 +19,11 @@ check-cache:
 .PHONY: run-cache
 run-cache: check-cache
 	@$(PRINTF_CMD) "$(call log_action,Start App Cache ($(NAME) | $(ENV)))"
-	@for cache in $(CACHE); do \
+	@set -e; \
+	for cache in $(CACHE); do \
 		$(PRINTF_CMD) "$(call log_action,Generate App Cache Volumes [$${cache}] ($(NAME) | $(ENV)))"; \
-		docker volume ls | grep $(SLUG)_primary_$${cache}_data_$(ENV) || docker volume create --name $(SLUG)_primary_$${cache}_data_$(ENV); \
-		docker volume ls | grep $(SLUG)_replica_$${cache}_data_$(ENV) || docker volume create --name $(SLUG)_replica_$${cache}_data_$(ENV); \
+		docker volume ls --format '{{.Name}}' | grep -Fxq "$(SLUG)_primary_$${cache}_data_$(ENV)" || docker volume create --name "$(SLUG)_primary_$${cache}_data_$(ENV)"; \
+		docker volume ls --format '{{.Name}}' | grep -Fxq "$(SLUG)_replica_$${cache}_data_$(ENV)" || docker volume create --name "$(SLUG)_replica_$${cache}_data_$(ENV)"; \
 		$(PRINTF_CMD) "$(call log_action,Start App Cache [$${cache}] ($(NAME) | $(ENV)))"; \
 		ENV=$(ENV) SLUG=$(SLUG) docker compose -p $(NAME)_cache --env-file $${cache}/env/$(ENV).env -f $${cache}/docker-compose.yaml up --build -d; \
 	done
@@ -31,7 +32,8 @@ run-cache: check-cache
 .PHONY: stop-cache
 stop-cache: check-cache
 	@$(PRINTF_CMD) "$(call log_action,Stop App Cache ($(NAME) | $(ENV)))"
-	@for cache in $(CACHE); do \
+	@set -e; \
+	for cache in $(CACHE); do \
 		$(PRINTF_CMD) "$(call log_action,Stop App Cache [$${cache}] ($(NAME) | $(ENV)))"; \
 		ENV=$(ENV) SLUG=$(SLUG) docker compose -p $(NAME)_cache --env-file $${cache}/env/$(ENV).env -f $${cache}/docker-compose.yaml down; \
 	done

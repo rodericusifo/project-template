@@ -2,3 +2,4 @@ WORKLOAD := auth-service author-service category-service book-service api-gatewa
 MESSAGING := redpanda lavinmq
 CACHE := redis
 DATABASE_SQL := postgres
+DATABASE_VECTOR := qdrant

@@ -19,20 +19,21 @@ check-messaging:
 .PHONY: run-messaging
 run-messaging: check-messaging
 	@$(PRINTF_CMD) "$(call log_action,Start App Messaging ($(NAME) | $(ENV)))"
-	@for messaging in $(MESSAGING); do \
+	@set -e; \
+	for messaging in $(MESSAGING); do \
 		$(PRINTF_CMD) "$(call log_action,Generate App Messaging Volumes [$${messaging}] ($(NAME) | $(ENV)))"; \
 		if [ "$${messaging}" == "redpanda" ]; then \
-			docker volume ls | grep $(SLUG)_redpanda-0_data_$(ENV) || docker volume create --name $(SLUG)_redpanda-0_data_$(ENV); \
-			docker volume ls | grep $(SLUG)_redpanda-1_data_$(ENV) || docker volume create --name $(SLUG)_redpanda-1_data_$(ENV); \
-			docker volume ls | grep $(SLUG)_redpanda-2_data_$(ENV) || docker volume create --name $(SLUG)_redpanda-2_data_$(ENV); \
-			docker volume ls | grep $(SLUG)_rustfs_data_$(ENV) || docker volume create --name $(SLUG)_rustfs_data_$(ENV); \
+			docker volume ls --format '{{.Name}}' | grep -Fxq "$(SLUG)_redpanda-0_data_$(ENV)" || docker volume create --name "$(SLUG)_redpanda-0_data_$(ENV)"; \
+			docker volume ls --format '{{.Name}}' | grep -Fxq "$(SLUG)_redpanda-1_data_$(ENV)" || docker volume create --name "$(SLUG)_redpanda-1_data_$(ENV)"; \
+			docker volume ls --format '{{.Name}}' | grep -Fxq "$(SLUG)_redpanda-2_data_$(ENV)" || docker volume create --name "$(SLUG)_redpanda-2_data_$(ENV)"; \
+			docker volume ls --format '{{.Name}}' | grep -Fxq "$(SLUG)_rustfs_data_$(ENV)" || docker volume create --name "$(SLUG)_rustfs_data_$(ENV)"; \
 		elif [ "$${messaging}" == "lavinmq" ]; then \
-			docker volume ls | grep $(SLUG)_lavinmq1_data_$(ENV) || docker volume create --name $(SLUG)_lavinmq1_data_$(ENV); \
-			docker volume ls | grep $(SLUG)_lavinmq2_data_$(ENV) || docker volume create --name $(SLUG)_lavinmq2_data_$(ENV); \
-			docker volume ls | grep $(SLUG)_lavinmq3_data_$(ENV) || docker volume create --name $(SLUG)_lavinmq3_data_$(ENV); \
-			docker volume ls | grep $(SLUG)_etcd_data_$(ENV) || docker volume create --name $(SLUG)_etcd_data_$(ENV); \
-    	else \
-        	docker volume ls | grep $(SLUG)_$${messaging}_data_$(ENV) || docker volume create --name $(SLUG)_$${messaging}_data_$(ENV); \
+			docker volume ls --format '{{.Name}}' | grep -Fxq "$(SLUG)_lavinmq1_data_$(ENV)" || docker volume create --name "$(SLUG)_lavinmq1_data_$(ENV)"; \
+			docker volume ls --format '{{.Name}}' | grep -Fxq "$(SLUG)_lavinmq2_data_$(ENV)" || docker volume create --name "$(SLUG)_lavinmq2_data_$(ENV)"; \
+			docker volume ls --format '{{.Name}}' | grep -Fxq "$(SLUG)_lavinmq3_data_$(ENV)" || docker volume create --name "$(SLUG)_lavinmq3_data_$(ENV)"; \
+			docker volume ls --format '{{.Name}}' | grep -Fxq "$(SLUG)_etcd_data_$(ENV)" || docker volume create --name "$(SLUG)_etcd_data_$(ENV)"; \
+		else \
+			docker volume ls --format '{{.Name}}' | grep -Fxq "$(SLUG)_$${messaging}_data_$(ENV)" || docker volume create --name "$(SLUG)_$${messaging}_data_$(ENV)"; \
     	fi; \
 		$(PRINTF_CMD) "$(call log_action,Start App Messaging [$${messaging}] ($(NAME) | $(ENV)))"; \
 		ENV=$(ENV) SLUG=$(SLUG) docker compose -p $(NAME)_messaging --env-file $${messaging}/env/$(ENV).env -f $${messaging}/docker-compose.yaml up --build -d; \
@@ -43,7 +44,8 @@ run-messaging: check-messaging
 .PHONY: stop-messaging
 stop-messaging: check-messaging
 	@$(PRINTF_CMD) "$(call log_action,Stop App Messaging ($(NAME) | $(ENV)))"
-	@for messaging in $(MESSAGING); do \
+	@set -e; \
+	for messaging in $(MESSAGING); do \
 		$(PRINTF_CMD) "$(call log_action,Stop App Messaging [$${messaging}] ($(NAME) | $(ENV)))"; \
 		ENV=$(ENV) SLUG=$(SLUG) docker compose -p $(NAME)_messaging --env-file $${messaging}/env/$(ENV).env -f $${messaging}/docker-compose.yaml down; \
 	done
